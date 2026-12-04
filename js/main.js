@@ -9,6 +9,34 @@
 // - Dark mode button (#themeBtn): switch data-bs-theme on <html>
 //   between "light" and "dark", change its text, and update aria-pressed.
 
+const pageTitle = document.querySelector("#pageTitle");
+pageTitle.textContent = "Sam's Campus Cafe";
+
+const note = document.querySelector("#note");
+const noteBtn = document.querySelector("#noteBtn");
+
+// Hide or show the welcome note and update the button.
+function toggleNote() {
+  const hidden = note.classList.toggle("d-none");
+  noteBtn.textContent = hidden ? "Show note" : "Hide note";
+  noteBtn.setAttribute("aria-expanded", String(!hidden));
+}
+
+noteBtn.addEventListener("click", toggleNote);
+
+const themeBtn = document.querySelector("#themeBtn");
+const root = document.documentElement;
+
+// Switch the page between light and dark mode.
+function toggleTheme() {
+  const isDark = root.getAttribute("data-bs-theme") === "dark";
+  root.setAttribute("data-bs-theme", isDark ? "light" : "dark");
+  themeBtn.textContent = isDark ? "Dark mode" : "Light mode";
+  themeBtn.setAttribute("aria-pressed", String(!isDark));
+}
+
+themeBtn.addEventListener("click", toggleTheme);
+
 // PART C: CARDS FROM THE ARRAY
 // - priceLabel(price): "Free" if 0, "Under $5" if less than 5, else "$" + price.
 // - cardHTML(item): returns the HTML for one card
