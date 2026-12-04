@@ -49,6 +49,7 @@ themeBtn.addEventListener("click", toggleTheme);
 
 const tourList = document.querySelector("#tourList");
 const savedCount = document.querySelector("#savedCount");
+const savedIds = new Set();
 
 // Return Free, Under $5, or the dollar price.
 function priceLabel(price) {
@@ -63,6 +64,7 @@ function priceLabel(price) {
 
 // Return the HTML for one menu card.
 function cardHTML(item) {
+  const saved = savedIds.has(item.id);
   return `
     <div class="col-12 col-md-6 col-lg-4">
       <div class="card h-100">
@@ -70,7 +72,7 @@ function cardHTML(item) {
           <h2 class="h5">${item.title}</h2>
           <p>${item.category}</p>
           <p>${priceLabel(item.price)}</p>
-          <button type="button" class="save-btn btn-solid theme-primary" data-id="${item.id}" aria-pressed="false">Save</button>
+          <button type="button" class="save-btn btn-solid theme-primary${saved ? " is-saved" : ""}" data-id="${item.id}" aria-pressed="${saved ? "true" : "false"}">${saved ? "Saved" : "Save"}</button>
         </div>
       </div>
     </div>`;
@@ -81,18 +83,22 @@ function drawCards(list) {
   tourList.innerHTML = list.map(cardHTML).join("");
 }
 
-drawCards(items);
-
 // Toggle a Save button and update how many items are saved.
 function onTourListClick(event) {
   const button = event.target.closest(".save-btn");
   if (!button) {
     return;
   }
+  const id = Number(button.dataset.id);
   const saved = button.classList.toggle("is-saved");
+  if (saved) {
+    savedIds.add(id);
+  } else {
+    savedIds.delete(id);
+  }
   button.textContent = saved ? "Saved" : "Save";
   button.setAttribute("aria-pressed", String(saved));
-  savedCount.textContent = String(tourList.querySelectorAll(".save-btn.is-saved").length);
+  savedCount.textContent = String(savedIds.size);
 }
 
 tourList.addEventListener("click", onTourListClick);
@@ -103,3 +109,52 @@ tourList.addEventListener("click", onTourListClick);
 // - Category buttons (.filter-btn) set activeCategory, move is-active and aria-pressed.
 // - #searchBox (input event) sets query. Ignore capital letters.
 // - #count shows "Showing 3 of 8 items". If nothing matches, show a message.
+
+let activeCategory = "All";
+let query = "";
+
+const count = document.querySelector("#count");
+const searchBox = document.querySelector("#searchBox");
+const filterButtons = document.querySelectorAll(".filter-btn");
+
+// Filter the menu by category and title, then redraw the cards and the count.
+function update() {
+  const shown = items.filter((item) => {
+    const categoryMatches = activeCategory === "All" || item.category === activeCategory;
+    const titleMatches = item.title.toLowerCase().includes(query.toLowerCase());
+    return categoryMatches && titleMatches;
+  });
+
+  drawCards(shown);
+
+  if (shown.length === 0) {
+    count.textContent = "No items match your search.";
+  } else {
+    count.textContent = `Showing ${shown.length} of ${items.length} items`;
+  }
+}
+
+// Set the active category and redraw the matching cards.
+function onFilterClick(event) {
+  const button = event.target.closest(".filter-btn");
+  if (!button) {
+    return;
+  }
+  activeCategory = button.dataset.category;
+  filterButtons.forEach((filterButton) => {
+    const active = filterButton === button;
+    filterButton.classList.toggle("is-active", active);
+    filterButton.setAttribute("aria-pressed", String(active));
+  });
+  update();
+}
+
+document.querySelector("#filters").addEventListener("click", onFilterClick);
+
+// Search titles as the visitor types, ignoring capital letters.
+searchBox.addEventListener("input", () => {
+  query = searchBox.value;
+  update();
+});
+
+update();
