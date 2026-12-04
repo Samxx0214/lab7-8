@@ -47,6 +47,56 @@ themeBtn.addEventListener("click", toggleTheme);
 // - Save buttons toggle is-saved, the text Save / Saved and aria-pressed.
 //   #savedCount always shows how many items are saved.
 
+const tourList = document.querySelector("#tourList");
+const savedCount = document.querySelector("#savedCount");
+
+// Return Free, Under $5, or the dollar price.
+function priceLabel(price) {
+  if (price === 0) {
+    return "Free";
+  }
+  if (price < 5) {
+    return "Under $5";
+  }
+  return "$" + price;
+}
+
+// Return the HTML for one menu card.
+function cardHTML(item) {
+  return `
+    <div class="col-12 col-md-6 col-lg-4">
+      <div class="card h-100">
+        <div class="card-body">
+          <h2 class="h5">${item.title}</h2>
+          <p>${item.category}</p>
+          <p>${priceLabel(item.price)}</p>
+          <button type="button" class="save-btn btn-solid theme-primary" data-id="${item.id}" aria-pressed="false">Save</button>
+        </div>
+      </div>
+    </div>`;
+}
+
+// Draw the menu cards from an array.
+function drawCards(list) {
+  tourList.innerHTML = list.map(cardHTML).join("");
+}
+
+drawCards(items);
+
+// Toggle a Save button and update how many items are saved.
+function onTourListClick(event) {
+  const button = event.target.closest(".save-btn");
+  if (!button) {
+    return;
+  }
+  const saved = button.classList.toggle("is-saved");
+  button.textContent = saved ? "Saved" : "Save";
+  button.setAttribute("aria-pressed", String(saved));
+  savedCount.textContent = String(tourList.querySelectorAll(".save-btn.is-saved").length);
+}
+
+tourList.addEventListener("click", onTourListClick);
+
 // PART D: FILTER AND SEARCH
 // - Two state variables: activeCategory and query.
 // - One update() function: filter the items, draw them, update #count.
